@@ -7,9 +7,15 @@ namespace UnityEngine.UI.Windows {
 
         public UIWSAudioEvent clip;
 
+        private CallbackHandler clickHandler;
+
         public override void OnInit() {
             
-            this.buttonComponent.button.onClick.AddListener(this.OnClick);
+            if (this.buttonComponent.button is Components.IButtonExtended buttonExtended) {
+                this.clickHandler = buttonExtended.AddListener(this, static module => module.OnClick());
+            } else {
+                this.buttonComponent.button.onClick.AddListener(this.OnClick);
+            }
             
             base.OnInit();
             
@@ -17,7 +23,12 @@ namespace UnityEngine.UI.Windows {
 
         public override void OnDeInit() {
             
-            this.buttonComponent.button.onClick.RemoveListener(this.OnClick);
+            if (this.buttonComponent.button is Components.IButtonExtended buttonExtended) {
+                buttonExtended.RemoveListener(this.clickHandler);
+                this.clickHandler = default;
+            } else {
+                this.buttonComponent.button.onClick.RemoveListener(this.OnClick);
+            }
 
             base.OnDeInit();
             

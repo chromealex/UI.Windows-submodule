@@ -69,6 +69,31 @@ namespace UnityEngine.UI.Windows {
             return WindowSystem.instance.waitInteractables == null && WindowSystem.instance.waitInteractable == null;
         }
 
+        /// <summary>Acquires one tutorial target without replacing another input owner.</summary>
+        public static bool TryWaitInteractable(System.Action onComplete, IInteractable target) {
+            var system = WindowSystem.instance;
+            if (system == null || onComplete == null || target == null || system.lockInteractables == true ||
+                system.waitInteractable != null || system.waitInteractables != null) {
+                return false;
+            }
+            system.waitInteractable = target;
+            system.waitInteractableOnComplete = onComplete;
+            return true;
+        }
+
+        /// <summary>Releases only the matching exclusive wait, preserving any global input lock.</summary>
+        public static bool CancelWaitInteractable(System.Action expectedOnComplete, IInteractable expectedTarget) {
+            var system = WindowSystem.instance;
+            if (system == null || expectedTarget == null || expectedOnComplete == null || system.waitInteractables != null ||
+                object.ReferenceEquals(system.waitInteractable, expectedTarget) == false ||
+                object.ReferenceEquals(system.waitInteractableOnComplete, expectedOnComplete) == false) {
+                return false;
+            }
+            system.waitInteractable = null;
+            system.waitInteractableOnComplete = null;
+            return true;
+        }
+
         public static void WaitInteractable(System.Action onComplete, IInteractable interactable) {
 
             WindowSystem.instance.waitInteractableOnComplete = onComplete;
